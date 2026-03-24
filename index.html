@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Expomóvel 2026 — Painel de Metas</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{background:#fff;color:#000;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;min-height:100vh}
+  .tnr{font-family:'Times New Roman',Georgia,serif}
+  .label-tag{font-size:8px;letter-spacing:4px;text-transform:uppercase;color:#aaa}
+
+  /* header */
+  #app-header{border-bottom:2px solid #000;padding:28px 36px 24px}
+  .header-inner{max-width:1180px;margin:0 auto}
+  .header-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px}
+  h1{font-family:'Times New Roman',Georgia,serif;font-weight:bold;font-style:italic;font-size:42px;line-height:1;letter-spacing:-1px}
+  .header-date{font-size:11px;color:#bbb;margin-top:6px;letter-spacing:1px}
+  .countdown-wrap{text-align:right}
+  #countdown-label{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:#aaa;margin-bottom:6px}
+  #countdown-time{font-family:'Times New Roman',serif;font-weight:bold;font-style:italic;font-size:36px;letter-spacing:2px;line-height:1}
+
+  /* global bars */
+  .totals{margin-top:24px;display:flex;gap:40px;flex-wrap:wrap}
+  .total-item{flex:1;min-width:200px}
+  .total-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+  .total-pts-big{font-family:'Times New Roman',serif;font-weight:bold;font-size:28px;line-height:1}
+  .global-bar{height:2px;background:#ebebeb}
+  .global-bar-fill{height:100%;background:#000;transition:width .4s ease}
+
+  /* main */
+  #main-content{max-width:1180px;margin:0 auto;padding:32px 36px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+
+  /* profile header */
+  .profile-head{border-bottom:2px solid #000;padding-bottom:14px;margin-bottom:22px}
+  .profile-name{font-family:'Times New Roman',serif;font-weight:bold;font-size:26px;line-height:1;margin-top:6px}
+  .profile-handle{font-size:12px;color:#888;font-style:italic;margin-top:4px}
+  .profile-total-row{display:flex;gap:10px;align-items:baseline;margin-top:10px}
+  .profile-pts-num{font-family:'Times New Roman',serif;font-weight:bold;font-size:20px}
+
+  /* day card */
+  .day-card{border:1px solid #000;padding:20px 22px;margin-bottom:14px;background:#fff}
+  .day-card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+  .day-name{font-family:'Times New Roman',serif;font-weight:bold;font-style:italic;font-size:18px;line-height:1}
+  .day-note{font-size:10px;color:#aaa;margin-top:3px;letter-spacing:1px}
+  .expotalk-badge{background:#000;color:#fff;padding:3px 9px;font-size:8px;letter-spacing:2px;text-transform:uppercase;white-space:nowrap;align-self:flex-start;flex-shrink:0}
+
+  /* score bar */
+  .score-wrap{margin-bottom:14px}
+  .score-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:5px}
+  .score-pts-big{font-family:'Times New Roman',serif;font-weight:bold;font-style:italic;font-size:26px;line-height:1}
+  .score-max-lbl{font-size:11px;color:#bbb}
+  .score-bonus-lbl{font-size:11px;color:#666;font-style:italic;margin-right:6px}
+  .score-bar{height:3px;background:#ececec}
+  .score-bar-fill{height:100%;background:#000;transition:width .4s ease}
+  .score-done-row{margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .badge-done{background:#000;color:#fff;padding:2px 10px;font-size:9px;letter-spacing:2px;text-transform:uppercase}
+  .badge-bonus{border:1px solid #000;padding:2px 10px;font-size:9px;letter-spacing:2px;text-transform:uppercase}
+
+  /* section title */
+  .sec-title{font-size:8px;letter-spacing:4px;text-transform:uppercase;color:#aaa;border-bottom:1px solid #ebebeb;padding-bottom:5px;margin-bottom:10px;margin-top:18px}
+
+  /* checkbox */
+  .chk-row{display:flex;align-items:flex-start;gap:10px;padding:5px 0;cursor:pointer;user-select:none}
+  .chk-box{width:16px;height:16px;border:1.5px solid #000;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;background:transparent;transition:background .15s;cursor:pointer;font-size:10px;color:transparent;font-weight:bold;line-height:1}
+  .chk-box.is-checked{background:#000;color:#fff}
+  .chk-label{font-size:13px;flex:1;line-height:1.5;transition:all .2s}
+  .chk-label.is-done{text-decoration:line-through;color:#888}
+  .chk-sub{display:block;font-size:11px;color:#aaa;font-style:italic}
+  .chk-pts{font-size:10px;color:#bbb;margin-left:4px}
+
+  /* fabrica dots */
+  .fab-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0}
+  .fab-lbl{font-size:13px;transition:all .2s}
+  .fab-lbl.is-done{text-decoration:line-through;color:#888}
+  .fab-dots{display:flex;gap:4px}
+  .fab-dot{width:26px;height:26px;border:1.5px solid #000;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;color:#888;font-weight:bold;transition:all .15s;font-family:'Helvetica Neue',sans-serif}
+  .fab-dot.is-filled{background:#000;color:#fff}
+
+  /* stories counter */
+  .stories-wrap{padding:8px 0}
+  .stories-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .stories-lbl{font-size:13px;transition:all .2s}
+  .stories-lbl.is-done{text-decoration:line-through;color:#888}
+  .stories-ctrl{display:flex;align-items:center;gap:6px}
+  .cnt-btn{width:24px;height:24px;border:1.5px solid #ccc;background:transparent;cursor:pointer;font-size:14px;font-family:inherit;display:flex;align-items:center;justify-content:center}
+  .cnt-btn.active{border-color:#000;background:#000;color:#fff}
+  .cnt-num{font-family:'Times New Roman',serif;font-weight:bold;font-style:italic;font-size:22px;min-width:32px;text-align:center;line-height:1}
+  .cnt-denom{font-size:12px;color:#bbb;font-family:'Helvetica Neue',sans-serif;font-weight:normal;font-style:normal}
+  .stories-bar{height:4px;background:#eee}
+  .stories-bar-fill{height:100%;background:#000;transition:width .3s ease}
+  .stories-over{margin-top:2px;font-size:10px;color:#666;text-align:right;font-style:italic}
+
+  /* exceeded */
+  .exceeded-box{margin-top:10px;padding:10px 14px;border:1px dashed #000;background:#fafafa}
+  .exceeded-title{font-size:8px;letter-spacing:3px;text-transform:uppercase;font-weight:bold;margin-bottom:8px}
+  .exceeded-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .exceeded-lbl{font-size:12px;color:#444}
+  .exceeded-num{font-family:'Times New Roman',serif;font-weight:bold;font-size:20px;min-width:24px;text-align:center}
+  .exceeded-bonus{font-size:11px;color:#888;font-style:italic}
+
+  /* ── prizes section ── */
+  #prizes-section{border-top:1px solid #ebebeb;border-bottom:1px solid #ebebeb;padding:28px 36px;background:#fff}
+  .prizes-inner{max-width:1180px;margin:0 auto}
+  .prizes-header{font-size:8px;letter-spacing:4px;text-transform:uppercase;color:#aaa;margin-bottom:20px}
+  .prizes-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+  @media(max-width:720px){.prizes-grid{grid-template-columns:1fr}}
+  .prize-profile-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:#aaa;margin-bottom:14px;padding-bottom:6px;border-bottom:1px solid #ebebeb}
+  .prize-card{border:1px solid #ebebeb;padding:16px 18px;margin-bottom:12px;position:relative;transition:border-color .3s}
+  .prize-card.unlocked{border-color:#000}
+  .prize-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+  .prize-card-left{}
+  .prize-number{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:#aaa;margin-bottom:4px}
+  .prize-name{font-family:'Times New Roman',serif;font-weight:bold;font-style:italic;font-size:20px;line-height:1}
+  .prize-desc{font-size:11px;color:#aaa;margin-top:4px;line-height:1.5}
+  .prize-status{flex-shrink:0;margin-left:12px;text-align:right}
+  .prize-lock{font-size:18px;opacity:.25;transition:opacity .3s}
+  .prize-card.unlocked .prize-lock{opacity:0}
+  .prize-unlock-badge{display:none;background:#000;color:#fff;padding:4px 12px;font-size:8px;letter-spacing:2px;text-transform:uppercase;white-space:nowrap}
+  .prize-card.unlocked .prize-unlock-badge{display:inline-block}
+  .prize-progress-wrap{margin-top:8px}
+  .prize-progress-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+  .prize-progress-lbl{font-size:10px;color:#aaa}
+  .prize-progress-val{font-family:'Times New Roman',serif;font-weight:bold;font-size:14px}
+  .prize-bar{height:2px;background:#ebebeb}
+  .prize-bar-fill{height:100%;background:#000;transition:width .4s ease}
+  .prize-days-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .prize-day-dot{display:flex;align-items:center;gap:4px;font-size:10px;color:#aaa}
+  .prize-day-pip{width:8px;height:8px;border:1px solid #ccc;flex-shrink:0;transition:all .2s}
+  .prize-day-pip.done{background:#000;border-color:#000}
+  .prize-day-pip.partial{background:#ccc;border-color:#ccc}
+
+  /* footer */
+  .footer{margin-top:48px;border-top:1px solid #ebebeb;padding-top:24px;display:flex;gap:40px;flex-wrap:wrap;padding-bottom:48px}
+  .legend-row{display:flex;gap:12px;font-size:11px;margin-bottom:4px}
+  .legend-k{color:#888;flex:1}
+  .legend-v{font-family:'Times New Roman',serif;font-weight:bold;font-style:italic}
+</style>
+</head>
+<body>
+
+<div id="app-header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div>
+        <div class="label-tag" style="margin-bottom:8px">Painel de Metas — Cobertura</div>
+        <h1>Expomóvel 2026 — Março</h1>
+        <div class="header-date">25 — 27 de Março de 2026 &nbsp;·&nbsp; Início: qua às 14h &nbsp;·&nbsp; Encerramento: sex às 21h</div>
+      </div>
+      <div class="countdown-wrap">
+        <div id="countdown-label">Para o início</div>
+        <div id="countdown-time">00:00:00</div>
+      </div>
+    </div>
+
+    <div class="totals">
+      <div class="total-item">
+        <div class="total-head">
+          <div>
+            <span class="label-tag">Cobertura Eco</span>
+            <span style="font-size:9px;color:#ccc;margin-left:8px">Kallyne</span>
+          </div>
+          <div style="display:flex;align-items:baseline;gap:4px">
+            <span class="total-pts-big tnr" id="eco-total-pts">0</span>
+            <span style="font-size:10px;color:#bbb">pts</span>
+            <span id="eco-bonus-tag" style="font-size:10px;font-style:italic;color:#888"></span>
+          </div>
+        </div>
+        <div class="global-bar"><div class="global-bar-fill" id="eco-global-bar" style="width:0%"></div></div>
+      </div>
+      <div class="total-item">
+        <div class="total-head">
+          <div>
+            <span class="label-tag">Cobertura Luiz</span>
+            <span style="font-size:9px;color:#ccc;margin-left:8px">Elgha</span>
+          </div>
+          <div style="display:flex;align-items:baseline;gap:4px">
+            <span class="total-pts-big tnr" id="luiz-total-pts">0</span>
+            <span style="font-size:10px;color:#bbb">pts</span>
+            <span id="luiz-bonus-tag" style="font-size:10px;font-style:italic;color:#888"></span>
+          </div>
+        </div>
+        <div class="global-bar"><div class="global-bar-fill" id="luiz-global-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PRIZES ═══════════ -->
+<div id="prizes-section">
+  <div class="prizes-inner">
+    <div class="prizes-header">&#127942; &nbsp;Pr&ecirc;mios &mdash; Acompanhamento de Desbloqueio</div>
+    <div class="prizes-grid" id="prizes-root"></div>
+  </div>
+</div>
+
+<div id="main-content">
+  <div class="grid" id="grid-root"></div>
+
+  <div class="footer">
+    <div>
+      <div class="label-tag" style="margin-bottom:10px">Estrutura de Pontos</div>
+      <div class="legend-row"><span class="legend-k">Intro / Boas-vindas</span><span class="legend-v">5pts</span></div>
+      <div class="legend-row"><span class="legend-k">Depoimento de cliente</span><span class="legend-v">10pts</span></div>
+      <div class="legend-row"><span class="legend-k">Atingir 20 stories</span><span class="legend-v">20pts</span></div>
+      <div class="legend-row"><span class="legend-k">Story de encerramento</span><span class="legend-v">10pts</span></div>
+      <div class="legend-row"><span class="legend-k">Cada feed publicado</span><span class="legend-v">10pts</span></div>
+      <div class="legend-row"><span class="legend-k">Plantão Expomóvel (Eco) / Plantão Lojista (Luiz)</span><span class="legend-v">10pts</span></div>
+      <div class="legend-row"><span class="legend-k">Cobertura Expotalk (qui)</span><span class="legend-v">20pts</span></div>
+    </div>
+    <div>
+      <div class="label-tag" style="margin-bottom:10px">Bônus Extras</div>
+      <div class="legend-row"><span class="legend-k">Stories extras além de 20 (cada)</span><span class="legend-v">3pts</span></div>
+      <div class="legend-row"><span class="legend-k">Fábrica repostou story</span><span class="legend-v">15pts</span></div>
+      <div class="legend-row"><span class="legend-k">Feira repostou story</span><span class="legend-v">20pts</span></div>
+      <div class="legend-row"><span class="legend-k">Collab aceito — depoimento vídeo</span><span class="legend-v">25pts</span></div>
+      <div class="legend-row"><span class="legend-k">Collab aceito — vídeo resumão</span><span class="legend-v">25pts</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════ CONFIG ═══════════════
+const DAYS = [
+  {id:"day1",label:"Quarta-feira",date:"25/03",note:"Início — 14h",        hasExpotalk:false,hasEncerramento:false},
+  {id:"day2",label:"Quinta-feira",date:"26/03",note:"Expotalk Varejo — 10h",hasExpotalk:true, hasEncerramento:false},
+  {id:"day3",label:"Sexta-feira", date:"27/03",note:"Encerramento — 21h",  hasExpotalk:false,hasEncerramento:true},
+];
+const PROFILES = [
+  {id:"eco",  name:"Cobertura Eco",  handle:"@ecodigitall",  sm:"Kallyne"},
+  {id:"luiz", name:"Cobertura Luiz", handle:"@luizfelipe.tp", sm:"Elgha"},
+];
+const BONUS_ITEMS = [
+  {key:"fabricaRepost",label:"Fábrica repostou story",               pts:15},
+  {key:"feiraRepost",  label:"Feira repostou story",                  pts:20},
+  {key:"collabDepo",   label:"Feira aceitou collab — vídeo depoimento",pts:25},
+  {key:"collabResumo", label:"Feira aceitou collab — vídeo resumão",  pts:25},
+];
+const FEED_TIPS = ["Depoimento criativo","Carrossel da feira","Networking / fábricas","Sacada / insight","Resumão do dia","Resumo de palestra","Plantão do feed"];
+const MAX_FAB = 3;
+const STORAGE_KEY = "expomóvel-2026-v3";
+
+// ═══════════════ STATE ═══════════════
+function makeDayState(enc,expo,plantao){
+  return {
+    stories:{intro:false,depoimento:false,fabricas:0,total:0,extras:0,encerramento:enc?false:null},
+    feeds:[{done:false},{done:false},{done:false}],
+    expotalk:expo?false:null,
+    plantao:plantao?false:null,
+    bonus:{fabricaRepost:false,feiraRepost:false,collabDepo:false,collabResumo:false},
+  };
+}
+function makeDefault(){
+  return {
+    eco:{
+      day1:makeDayState(false,false,true),
+      day2:makeDayState(false,true,true),
+      day3:makeDayState(true,false,true),
+    },
+    luiz:{
+      day1:makeDayState(false,false,true),
+      day2:makeDayState(false,true,true),
+      day3:makeDayState(true,false,true),
+    },
+  };
+}
+
+let S = makeDefault();
+try{ const raw=localStorage.getItem(STORAGE_KEY); if(raw) S=JSON.parse(raw); }catch(e){}
+function persist(){ try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(S)); }catch(e){} }
+
+// ═══════════════ SCORING ═══════════════
+function getMax(pid,did){
+  let m = 5+10+20+30+10; // intro+depo+stories20+3feeds+plantao
+  if(did==="day3") m+=10;
+  if(did==="day2") m+=20;
+  return m;
+}
+function score(d,pid,did){
+  let b=0;
+  if(d.stories.intro) b+=5;
+  if(d.stories.depoimento) b+=10;
+  if(d.stories.total>=20) b+=20;
+  if(d.stories.encerramento===true) b+=10;
+  d.feeds.forEach(f=>{ if(f.done) b+=10; });
+  if(d.plantao===true) b+=10;
+  if(did==="day2"&&d.expotalk===true) b+=20;
+  let bonus=0;
+  bonus+=(d.stories.extras||0)*3;
+  if(d.bonus.fabricaRepost) bonus+=15;
+  if(d.bonus.feiraRepost)   bonus+=20;
+  if(d.bonus.collabDepo)    bonus+=25;
+  if(d.bonus.collabResumo)  bonus+=25;
+  return {base:b,bonus,total:b+bonus,max:getMax(pid,did)};
+}
+function totals(pid){
+  let base=0,bonus=0;
+  DAYS.forEach(d=>{ const s=score(S[pid][d.id],pid,d.id); base+=s.base; bonus+=s.bonus; });
+  return {base,bonus,total:base+bonus};
+}
+function globalMax(pid){ return DAYS.reduce((a,d)=>a+getMax(pid,d.id),0); }
+
+// ═══════════════ DOM HELPERS ═══════════════
+function ce(tag,cls){ const e=document.createElement(tag); if(cls) e.className=cls; return e; }
+function txt(e,t){ e.textContent=t; return e; }
+
+// ═══════════════ RENDER ═══════════════
+function renderCheckRow(label,sub,pts,checked,onChange){
+  const row=ce("div","chk-row");
+  const box=ce("div","chk-box"+(checked?" is-checked":"")); box.textContent="✓";
+  const wrap=ce("div",""); wrap.style.cssText="flex:1;font-size:13px;line-height:1.5";
+  const lbl=ce("span","chk-label"+(checked?" is-done":"")); lbl.textContent=label;
+  const ptag=ce("span","chk-pts"); ptag.textContent="+"+pts+"pts";
+  wrap.appendChild(lbl); wrap.appendChild(ptag);
+  if(sub){ const s=ce("span","chk-sub"); s.textContent=sub; wrap.appendChild(s); }
+  row.appendChild(box); row.appendChild(wrap);
+  row.onclick=()=>onChange(!checked);
+  return row;
+}
+
+function renderFabs(val,pid,did){
+  const row=ce("div","fab-row");
+  const lbl=ce("span","fab-lbl"+(val>=MAX_FAB?" is-done":"")); lbl.textContent="Fábricas parceiras (mín "+MAX_FAB+")";
+  const dots=ce("div","fab-dots");
+  for(let i=1;i<=MAX_FAB;i++){
+    const dot=ce("div","fab-dot"+(i<=val?" is-filled":"")); dot.textContent=i;
+    const _i=i;
+    dot.onclick=()=>{ S[pid][did].stories.fabricas=(_i===val?_i-1:_i); persist(); renderAll(); };
+    dots.appendChild(dot);
+  }
+  const ptag=ce("span","chk-pts"); ptag.textContent="+"+Math.min(val,MAX_FAB)*3+"pts";
+  row.appendChild(lbl); row.appendChild(dots); row.appendChild(ptag);
+  return row;
+}
+
+function renderStoriesCounter(total,pid,did){
+  const wrap=ce("div","stories-wrap");
+  const head=ce("div","stories-head");
+  const lbl=ce("span","stories-lbl"+(total>=20?" is-done":"")); lbl.textContent="Total de stories";
+  const ctrl=ce("div","stories-ctrl");
+  const bm=ce("button","cnt-btn"); bm.textContent="−"; bm.onclick=()=>{ S[pid][did].stories.total=Math.max(0,total-1); persist(); renderAll(); };
+  const num=ce("span","cnt-num"); num.innerHTML=total+'<span class="cnt-denom">/20</span>';
+  const bp=ce("button","cnt-btn"+(total>=20?" active":"")); bp.textContent="+"; bp.onclick=()=>{ S[pid][did].stories.total=total+1; persist(); renderAll(); };
+  const ptag=ce("span","chk-pts"); ptag.textContent=total>=20?"+20pts":"";
+  ctrl.appendChild(bm); ctrl.appendChild(num); ctrl.appendChild(bp); ctrl.appendChild(ptag);
+  head.appendChild(lbl); head.appendChild(ctrl);
+  const bar=ce("div","stories-bar"); const fill=ce("div","stories-bar-fill"); fill.style.width=Math.min((total/20)*100,100)+"%"; bar.appendChild(fill);
+  wrap.appendChild(head); wrap.appendChild(bar);
+  if(total>20){ const ov=ce("div","stories-over"); ov.textContent=(total-20)+" além da meta"; wrap.appendChild(ov); }
+  return wrap;
+}
+
+function renderExceeded(extras,pid,did){
+  const box=ce("div","exceeded-box");
+  const title=ce("div","exceeded-title"); title.textContent="★ Meta ultrapassada";
+  const row=ce("div","exceeded-row");
+  const lbl=ce("span","exceeded-lbl"); lbl.textContent="Stories extras além de 20:";
+  const bm=ce("button","cnt-btn"); bm.style.border="1px solid #ccc"; bm.textContent="−"; bm.onclick=()=>{ S[pid][did].stories.extras=Math.max(0,(extras||0)-1); persist(); renderAll(); };
+  const num=ce("span","exceeded-num"); num.textContent=(extras||0);
+  const bp=ce("button","cnt-btn"); bp.style.border="1px solid #000"; bp.textContent="+"; bp.onclick=()=>{ S[pid][did].stories.extras=(extras||0)+1; persist(); renderAll(); };
+  const bl=ce("span","exceeded-bonus"); bl.textContent="+"+(extras||0)*3+"pts bônus";
+  row.appendChild(lbl); row.appendChild(bm); row.appendChild(num); row.appendChild(bp); row.appendChild(bl);
+  box.appendChild(title); box.appendChild(row);
+  return box;
+}
+
+function renderSecTitle(t){ const d=ce("div","sec-title"); d.textContent=t; return d; }
+
+function renderDayCard(day,pid){
+  const d=S[pid][day.id];
+  const sc=score(d,pid,day.id);
+  const card=ce("div","day-card");
+
+  // head
+  const dh=ce("div","day-card-head");
+  const di=ce("div","");
+  const dn=ce("div","day-name tnr"); dn.textContent=day.label;
+  const dno=ce("div","day-note"); dno.textContent=day.date+" — "+day.note;
+  di.appendChild(dn); di.appendChild(dno); dh.appendChild(di);
+  if(day.hasExpotalk){ const b=ce("div","expotalk-badge"); b.textContent="★ Expotalk"; dh.appendChild(b); }
+  card.appendChild(dh);
+
+  // score bar
+  const sw=ce("div","score-wrap");
+  const sh=ce("div","score-head");
+  const sleft=ce("div","label-tag"); sleft.textContent="Pontuação do dia";
+  const sright=ce("div",""); sright.style.cssText="display:flex;align-items:baseline;gap:4px";
+  if(sc.bonus>0){ const bl=ce("span","score-bonus-lbl"); bl.textContent="+"+sc.bonus+"pts bônus"; sright.appendChild(bl); }
+  const sbig=ce("span","score-pts-big tnr"); sbig.textContent=sc.base;
+  const smax=ce("span","score-max-lbl"); smax.textContent="/"+sc.max+"pts";
+  sright.appendChild(sbig); sright.appendChild(smax);
+  sh.appendChild(sleft); sh.appendChild(sright);
+  const sbar=ce("div","score-bar"); const sfill=ce("div","score-bar-fill"); sfill.style.width=Math.min((sc.base/sc.max)*100,100)+"%"; sbar.appendChild(sfill);
+  sw.appendChild(sh); sw.appendChild(sbar);
+  if(sc.base>=sc.max){
+    const dr=ce("div","score-done-row");
+    const bd=ce("div","badge-done"); bd.textContent="✓ Meta do dia completa";
+    dr.appendChild(bd);
+    if(sc.bonus>0){ const bb=ce("div","badge-bonus"); bb.textContent="+"+sc.bonus+"pts bônus"; dr.appendChild(bb); }
+    sw.appendChild(dr);
+  }
+  card.appendChild(sw);
+
+  // ── STORIES ──
+  card.appendChild(renderSecTitle("Stories — Meta: 20/dia"));
+  card.appendChild(renderCheckRow("Intro / Boas-vindas","Obrigatório",5,d.stories.intro,v=>{ S[pid][day.id].stories.intro=v; persist(); renderAll(); }));
+  card.appendChild(renderCheckRow("Depoimento de cliente",null,10,d.stories.depoimento,v=>{ S[pid][day.id].stories.depoimento=v; persist(); renderAll(); }));
+  card.appendChild(renderStoriesCounter(d.stories.total,pid,day.id));
+  if(day.hasEncerramento){
+    card.appendChild(renderCheckRow("Story de encerramento da feira","Obrigatório no último dia",10,d.stories.encerramento===true,v=>{ S[pid][day.id].stories.encerramento=v; persist(); renderAll(); }));
+  }
+  if(d.stories.total>20){ card.appendChild(renderExceeded(d.stories.extras,pid,day.id)); }
+
+  // ── FEEDS ──
+  const fdiv=ce("div",""); fdiv.style.marginTop="18px";
+  fdiv.appendChild(renderSecTitle("Feeds — Meta: 3/dia"));
+  d.feeds.forEach((feed,i)=>{
+    fdiv.appendChild(renderCheckRow("Feed "+(i+1),FEED_TIPS[i]||"Conteúdo criativo",10,feed.done,v=>{ S[pid][day.id].feeds[i].done=v; persist(); renderAll(); }));
+  });
+  const stips=ce("div",""); stips.style.cssText="font-size:10px;color:#ccc;font-style:italic;margin-top:4px;line-height:1.5";
+  stips.textContent="Sugestões: "+FEED_TIPS.join(" · ");
+  fdiv.appendChild(stips);
+  card.appendChild(fdiv);
+
+  // ── EXPOTALK ──
+  if(day.hasExpotalk&&d.expotalk!==null){
+    const ediv=ce("div",""); ediv.style.marginTop="18px";
+    ediv.appendChild(renderSecTitle("★ Expotalk Varejo — Meta Extra"));
+    ediv.appendChild(renderCheckRow("Cobertura do Expotalk Varejo","Rodada de palestras a partir das 10h",20,d.expotalk===true,v=>{ S[pid][day.id].expotalk=v; persist(); renderAll(); }));
+    card.appendChild(ediv);
+  }
+
+  // ── PLANTÃO ──
+  if(d.plantao!==null){
+    const pdiv=ce("div",""); pdiv.style.marginTop="18px";
+    const plantaoLabel=pid==="eco"?"Plantão Expomóvel":"Plantão Lojista";
+    const plantaoSub=pid==="eco"?"Cobertura e destaque do evento em tempo real":"Ideias e insights pro lojista aproveitar melhor a feira";
+    pdiv.appendChild(renderSecTitle(plantaoLabel));
+    pdiv.appendChild(renderCheckRow(plantaoLabel,plantaoSub,10,d.plantao===true,v=>{ S[pid][day.id].plantao=v; persist(); renderAll(); }));
+    card.appendChild(pdiv);
+  }
+
+  // ── BÔNUS ──
+  const bdiv=ce("div",""); bdiv.style.marginTop="18px";
+  bdiv.appendChild(renderSecTitle("Bônus Extras"));
+  BONUS_ITEMS.forEach(item=>{
+    bdiv.appendChild(renderCheckRow(item.label,null,item.pts,d.bonus[item.key],v=>{ S[pid][day.id].bonus[item.key]=v; persist(); renderAll(); }));
+  });
+  card.appendChild(bdiv);
+
+  return card;
+}
+
+function renderProfileCol(profile){
+  const col=ce("div","");
+  const ph=ce("div","profile-head");
+  const rTag=ce("div","label-tag"); rTag.style.marginBottom="6px"; rTag.textContent="Responsável — "+profile.sm;
+  const pname=ce("div","profile-name tnr"); pname.textContent=profile.name;
+  const phandle=ce("div","profile-handle"); phandle.textContent=profile.handle;
+  const ptrow=ce("div","profile-total-row");
+  const {base,bonus,total}=totals(profile.id);
+  ptrow.innerHTML='<span class="profile-pts-num tnr">'+total+'</span>'
+    +'<span style="font-size:10px;color:#bbb;margin-left:6px">pts acumulados</span>'
+    +(bonus>0?'<span style="font-size:10px;font-style:italic;color:#666;margin-left:6px">(bônus: +'+bonus+')</span>':'');
+  ph.appendChild(rTag); ph.appendChild(pname); ph.appendChild(phandle); ph.appendChild(ptrow);
+  col.appendChild(ph);
+  DAYS.forEach(day=>col.appendChild(renderDayCard(day,profile.id)));
+  return col;
+}
+
+function renderAll(){
+  const grid=document.getElementById("grid-root");
+  grid.innerHTML="";
+  PROFILES.forEach(p=>grid.appendChild(renderProfileCol(p)));
+  // update global bars
+  PROFILES.forEach(p=>{
+    const {base,bonus,total}=totals(p.id);
+    const mx=globalMax(p.id);
+    document.getElementById(p.id+"-total-pts").textContent=total;
+    document.getElementById(p.id+"-global-bar").style.width=Math.min((base/mx)*100,100)+"%";
+    const bt=document.getElementById(p.id+"-bonus-tag");
+    bt.textContent=bonus>0?"+"+bonus+" bônus":"";
+  });
+  renderPrizesSection();
+}
+
+// ═══════════════ PRIZES ═══════════════
+// Prize 1: all 3 days have stories.total>=20 AND all 3 feeds done
+function getPrize1Status(pid){
+  let completed=0, total=0;
+  DAYS.forEach(day=>{
+    const d=S[pid][day.id];
+    const storiesOk=d.stories.total>=20;
+    const feedsDone=d.feeds.filter(f=>f.done).length;
+    // stories progress: days × (stories + feeds)
+    total+=20+3;
+    completed+=Math.min(d.stories.total,20);
+    completed+=feedsDone;
+  });
+  const dayStatuses=DAYS.map(day=>{
+    const d=S[pid][day.id];
+    const storiesOk=d.stories.total>=20;
+    const feedsOk=d.feeds.every(f=>f.done);
+    return {storiesOk,feedsOk,dayDone:storiesOk&&feedsOk};
+  });
+  const unlocked=dayStatuses.every(ds=>ds.dayDone);
+  return {unlocked,dayStatuses,completed,total};
+}
+
+// Bonus Prize: at least 1 bonus event per day (any bonus item or extras>0)
+function getBonusPrizeStatus(pid){
+  const dayStatuses=DAYS.map(day=>{
+    const d=S[pid][day.id];
+    const hasBonus=Object.values(d.bonus).some(v=>v===true)||(d.stories.extras||0)>0;
+    return {hasBonus};
+  });
+  const daysWithBonus=dayStatuses.filter(ds=>ds.hasBonus).length;
+  const unlocked=dayStatuses.every(ds=>ds.hasBonus);
+  return {unlocked,dayStatuses,daysWithBonus,totalDays:DAYS.length};
+}
+
+function renderPrizesSection(){
+  const root=document.getElementById("prizes-root");
+  root.innerHTML="";
+  PROFILES.forEach(profile=>{
+    const col=ce("div","");
+    const ptitle=ce("div","prize-profile-title");
+    ptitle.textContent=profile.name+" — "+profile.sm+" ("+profile.handle+")";
+    col.appendChild(ptitle);
+
+    // ── PRIZE 1 ──
+    const p1=getPrize1Status(profile.id);
+    const card1=ce("div","prize-card"+(p1.unlocked?" unlocked":""));
+    const top1=ce("div","prize-card-top");
+    const left1=ce("div","prize-card-left");
+    const num1=ce("div","prize-number"); num1.textContent="Prêmio 01";
+    const name1=ce("div","prize-name tnr"); name1.textContent="Meta Obrigatória";
+    const desc1=ce("div","prize-desc");
+    desc1.textContent="20 stories + 3 feeds por dia, durante os 3 dias de feira";
+    left1.appendChild(num1); left1.appendChild(name1); left1.appendChild(desc1);
+    const status1=ce("div","prize-status");
+    const lock1=ce("div","prize-lock"); lock1.textContent="🔒";
+    const badge1=ce("div","prize-unlock-badge"); badge1.textContent="✓ DESBLOQUEADO";
+    status1.appendChild(lock1); status1.appendChild(badge1);
+    top1.appendChild(left1); top1.appendChild(status1);
+    card1.appendChild(top1);
+
+    // progress bar (total stories+feeds across days)
+    const pw1=ce("div","prize-progress-wrap");
+    const pr1=ce("div","prize-progress-row");
+    const pl1=ce("span","prize-progress-lbl"); pl1.textContent="Stories + Feeds concluídos";
+    const pv1=ce("span","prize-progress-val");
+    pv1.textContent=p1.completed+" / "+p1.total;
+    pr1.appendChild(pl1); pr1.appendChild(pv1);
+    const pb1=ce("div","prize-bar"); const pbf1=ce("div","prize-bar-fill");
+    pbf1.style.width=Math.min((p1.completed/p1.total)*100,100)+"%";
+    pb1.appendChild(pbf1);
+    pw1.appendChild(pr1); pw1.appendChild(pb1);
+
+    // day dots
+    const dr1=ce("div","prize-days-row");
+    DAYS.forEach((day,i)=>{
+      const ds=p1.dayStatuses[i];
+      const dot=ce("div","prize-day-dot");
+      const pip=ce("div","prize-day-pip"+(ds.dayDone?" done":(!ds.storiesOk&&!ds.feedsDone?"":"")));
+      if(ds.dayDone) pip.classList.add("done");
+      else if(ds.storiesOk||ds.feedsOk) pip.classList.add("partial");
+      const lbl=document.createTextNode(day.label.split("-")[0].trim());
+      dot.appendChild(pip); dot.appendChild(lbl);
+      dr1.appendChild(dot);
+    });
+    pw1.appendChild(dr1);
+    card1.appendChild(pw1);
+    col.appendChild(card1);
+
+    // ── BONUS PRIZE ──
+    const bp=getBonusPrizeStatus(profile.id);
+    const cardB=ce("div","prize-card"+(bp.unlocked?" unlocked":""));
+    const topB=ce("div","prize-card-top");
+    const leftB=ce("div","prize-card-left");
+    const numB=ce("div","prize-number"); numB.textContent="Prêmio Bônus";
+    const nameB=ce("div","prize-name tnr"); nameB.textContent="Bônus Diário";
+    const descB=ce("div","prize-desc");
+    descB.textContent="Pelo menos 1 bônus registrado por dia (repost, collab ou stories extras)";
+    leftB.appendChild(numB); leftB.appendChild(nameB); leftB.appendChild(descB);
+    const statusB=ce("div","prize-status");
+    const lockB=ce("div","prize-lock"); lockB.textContent="🔒";
+    const badgeB=ce("div","prize-unlock-badge"); badgeB.textContent="✓ DESBLOQUEADO";
+    statusB.appendChild(lockB); statusB.appendChild(badgeB);
+    topB.appendChild(leftB); topB.appendChild(statusB);
+    cardB.appendChild(topB);
+
+    const pwB=ce("div","prize-progress-wrap");
+    const prB=ce("div","prize-progress-row");
+    const plB=ce("span","prize-progress-lbl"); plB.textContent="Dias com bônus registrado";
+    const pvB=ce("span","prize-progress-val"); pvB.textContent=bp.daysWithBonus+" / "+bp.totalDays;
+    prB.appendChild(plB); prB.appendChild(pvB);
+    const pbBar=ce("div","prize-bar"); const pbFill=ce("div","prize-bar-fill");
+    pbFill.style.width=Math.min((bp.daysWithBonus/bp.totalDays)*100,100)+"%";
+    pbBar.appendChild(pbFill); pwB.appendChild(prB); pwB.appendChild(pbBar);
+
+    const drB=ce("div","prize-days-row");
+    DAYS.forEach((day,i)=>{
+      const ds=bp.dayStatuses[i];
+      const dot=ce("div","prize-day-dot");
+      const pip=ce("div","prize-day-pip"+(ds.hasBonus?" done":""));
+      const lbl=document.createTextNode(day.label.split("-")[0].trim());
+      dot.appendChild(pip); dot.appendChild(lbl);
+      drB.appendChild(dot);
+    });
+    pwB.appendChild(drB);
+    cardB.appendChild(pwB);
+    col.appendChild(cardB);
+
+    root.appendChild(col);
+  });
+}
+
+// ═══════════════ COUNTDOWN ═══════════════
+function tick(){
+  const now=new Date();
+  const start=new Date("2026-03-25T14:00:00");
+  const end=new Date("2026-03-27T21:00:00");
+  const started=now>=start, ended=now>=end;
+  const target=ended?end:started?end:start;
+  const diff=Math.max(0,target-now);
+  const hh=Math.floor(diff/3600000), mm=Math.floor((diff%3600000)/60000), ss=Math.floor((diff%60000)/1000);
+  const p=n=>String(n).padStart(2,"0");
+  document.getElementById("countdown-time").textContent=p(hh)+":"+p(mm)+":"+p(ss);
+  document.getElementById("countdown-label").textContent=ended?"Feira encerrada":started?"Para o encerramento":"Para o início";
+}
+
+// ═══════════════ INIT ═══════════════
+renderAll();
+tick();
+setInterval(tick,1000);
+</script>
+</body>
+</html>
